@@ -76,8 +76,9 @@ It exits 0 when every export is saved and opens, and 1 when something is missing
   - A report that opens but has no rows is marked "header only". That can be right: a company may have cancelled
     nothing.
 - **Receipts:** for each file, its name, kind, size, SHA-256 and the time it was checked. Then one receipt for the
-  report, which names the hash of the receipts before it. Anyone can recompute them later to show what you saved and
-  when.
+  report, which names the hash of the receipts before it. Recompute a file's SHA-256 to confirm it is the file you
+  saved. They are hashes, not signatures: anyone could rewrite the receipts, and the time comes from your own
+  computer's clock. So they record what you saved; they do not prove it to someone who does not trust you.
 
 ## What it never does
 
