@@ -259,7 +259,7 @@ def verify(rows: list[dict]) -> bool:
     return True
 
 
-def text(r: dict) -> str:
+def text(r: dict, out: Path | None = None) -> str:
     when = (f"{r['days_left']} day(s) until Pulley closes on {r['deadline']}" if r["days_left"] > 0 else
             f"Pulley closed on {r['deadline']}; limited data access is expected until {r['data_access_end']}")
     lines = [f"Pulley exit check, {r['today']}: {when}.", ""]
@@ -279,8 +279,9 @@ def text(r: dict) -> str:
         lines += ["", "Every export is saved and opens."]
     if r["ignored"]:
         lines.append(f"Not recognised (name them with --as FILE=KIND): {', '.join(r['ignored'])}")
+    saved = f" Saved in {out}." if out else " Save them with --out FOLDER."
     lines += ["", (f"Receipts: {len(r['receipts'])}, chained; the last one is {r['receipts'][-1]['receipt_sha256'][:16]}."
-              " Save them with --out."), "", r["not_advice"]]
+              + saved), "", r["not_advice"]]
     return "\n".join(lines)
 
 
@@ -311,14 +312,14 @@ def main(argv=None) -> int:
             if out.exists() and any(out.iterdir()):
                 raise InputError(f"{out}: not empty; give a new or empty folder")
             out.mkdir(parents=True, exist_ok=True)
-            (out / "report.txt").write_text(text(r) + "\n", encoding="utf-8")
+            (out / "report.txt").write_text(text(r, out) + "\n", encoding="utf-8")
             (out / "report.json").write_text(json.dumps({k: v for k, v in r.items() if k != "receipts"}, indent=1)
                                              + "\n", encoding="utf-8")
             (out / "receipts.jsonl").write_text("".join(_canon(x) + "\n" for x in r["receipts"]), encoding="utf-8")
     except InputError as e:
         print(f"pulley_exit: {e}", file=sys.stderr)
         return 2
-    print(text(r))
+    print(text(r, Path(a.out) if a.out else None))
     return 0 if r["complete"] else 1
 
 
