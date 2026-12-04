@@ -180,6 +180,10 @@ class Cli(Base):
         rows = [json.loads(x) for x in (self.dir.parent / "report/receipts.jsonl").read_text().splitlines()]
         self.assertTrue(pulley_exit.verify(rows))
         self.assertEqual((self.dir.parent / "report/report.txt").read_text().strip(), out.strip())
+        # With --out the receipts line says where they went, never to save them again.
+        self.assertIn(f"Saved in {self.dir.parent / 'report'}.", out)
+        self.assertNotIn("Save them with --out", out)
+        self.assertIn("Save them with --out FOLDER.", self.cli(self.dir, "--today", "2026-12-03")[1])
         (self.dir / "data-room.zip").unlink()
         self.assertEqual(self.cli(self.dir, "--today", "2026-12-03")[0], 1)
         code, _, err = self.cli(self.dir, "--out", self.dir.parent / "report")
